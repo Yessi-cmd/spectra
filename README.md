@@ -2,8 +2,6 @@
 
 A lightweight, fast Mach-O binary analysis tool built with **Tauri 2 + React + Rust**.
 
-![Spectra Screenshot](docs/screenshot.png)
-
 ## Features
 
 - **Parse Mach-O & FAT binaries** — supports executables, dylibs, object files, kexts, and more
