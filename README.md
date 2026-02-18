@@ -1,76 +1,77 @@
 # Spectra — Mach-O File Visualizer
 
-A lightweight, fast Mach-O binary analysis tool built with **Tauri 2 + React + Rust**.
+> A fast, lightweight **GUI viewer** for Mach-O binaries — built with Tauri 2 + React + Rust.
+> No Xcode required. Just drop a file and explore.
+
+## Why Spectra?
+
+Most Mach-O tools are either CLI-based (`otool`, `nm`, `objdump`) or heavyweight IDE plugins.
+Spectra is a standalone native macOS app that gives you an interactive, visual way to explore
+any Mach-O binary in seconds.
 
 ## Features
 
-- **Parse Mach-O & FAT binaries** — supports executables, dylibs, object files, kexts, and more
-- **Full structure tree** — Header, Load Commands, Segments, Sections, Symbols, Dynamic Libraries
-- **Hex View** — paginated hex viewer with seek slider and jump-to-offset input
-- **Cross-navigation** — double-click any tree node to jump to its bytes in Hex View with highlight
-- **Section → Hex** — "View in Hex" button on any Section detail page
-- **Symbol search** — real-time filter across thousands of symbols
-- **Rich symbol types** — N_SECT, N_FUN, N_SO, N_GSYM, STAB debug symbols, and more
-- **LC_RPATH** — rpath search paths are parsed and displayed
-- **DylibInfo** — accurate current/compat version for each dependency
-- **FAT binary support** — switch between architectures (x86_64, ARM64, …)
-- **Drag & drop** — drop a file anywhere to open it (even when another file is open)
-- **Recent files** — quick-access dropdown in the toolbar
-- **Resizable sidebar** — drag the divider to adjust panel widths
-- **Copy to clipboard** — click the copy icon on any value in the detail panel
-- **Keyboard navigation** — arrow keys to move through the structure tree
-- **Window title** — updates to the current file name
+| | |
+|---|---|
+| 📋 **Header** | Magic, CPU type, file type, flags |
+| 📦 **Load Commands** | All LCs with full field breakdown — `LC_SEGMENT`, `LC_DYLIB`, `LC_RPATH`, `LC_UUID`, `LC_MAIN`, `LC_BUILD_VERSION`, … |
+| 🧩 **Segments & Sections** | VM address, file offset, protection, section type (`S_REGULAR`, `S_ZEROFILL`, …) |
+| 🔤 **Symbol Table** | Real-time search, full type parsing — `N_SECT`, `N_FUN`, `N_SO`, `N_GSYM`, STAB debug symbols |
+| 🔗 **Dynamic Libraries** | Dependency list with current & compatibility versions |
+| 🔢 **Hex View** | Paginated viewer, seek slider, jump-to-offset, **byte-range highlight** |
+| 🖱️ **Cross-navigation** | Double-click any node → jump to its exact bytes in Hex View |
+| 🍎 **FAT binary** | Switch between x86_64 / ARM64 architectures |
+
+**UX extras:** drag & drop, recent files, resizable sidebar, keyboard navigation, copy-to-clipboard on every value.
+
+## Demo
+
+![demo](docs/demo.gif)
+
+## Installation
+
+Download the latest `.dmg` from [Releases](https://github.com/Yessi-cmd/spectra/releases), open it, and drag **Spectra.app** to Applications.
+
+> First launch: right-click → Open to bypass Gatekeeper (unsigned build).
+
+**Requirements:** macOS 11+, Apple Silicon (ARM64)
+
+## Build from Source
+
+```bash
+# Prerequisites: Rust (stable) + Node.js ≥ 18
+
+git clone https://github.com/Yessi-cmd/spectra
+cd spectra
+npm install
+npm run tauri dev      # development
+npm run tauri build    # production .dmg
+```
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
+| | |
+|---|---|
 | Desktop shell | [Tauri 2](https://tauri.app) |
 | Frontend | React 19 + TypeScript + Vite |
-| Mach-O parsing | [goblin](https://github.com/m4b/goblin) (Rust) |
-| Styling | Pure CSS (no UI library) |
-
-## Getting Started
-
-### Prerequisites
-
-- [Rust](https://rustup.rs) (stable)
-- [Node.js](https://nodejs.org) ≥ 18
-- macOS (Tauri desktop target)
-
-### Development
-
-```bash
-npm install
-npm run tauri dev
-```
-
-### Build
-
-```bash
-npm run tauri build
-```
-
-The `.app` bundle will be in `src-tauri/target/release/bundle/macos/`.
+| Mach-O parser | [goblin](https://github.com/m4b/goblin) (Rust) |
+| Styling | Hand-written CSS, zero UI libraries |
 
 ## Project Structure
 
 ```
-Spectra/
-├── src/                    # React frontend
-│   ├── App.tsx             # Root component, state management
-│   ├── types.ts            # TypeScript interfaces (mirrors Rust structs)
-│   └── components/
-│       ├── Toolbar.tsx     # Top bar, recent files dropdown
-│       ├── Sidebar.tsx     # Tree navigator with keyboard support
-│       ├── DetailPanel.tsx # Right-side detail views for each node type
-│       ├── HexViewer.tsx   # Paginated hex viewer with highlight
-│       └── WelcomeScreen.tsx
-├── src-tauri/
-│   └── src/
-│       ├── lib.rs          # Tauri command handlers
-│       └── parser.rs       # Mach-O parser (goblin wrapper)
-└── index.html
+src/
+├── App.tsx              # Root, state management
+├── types.ts             # TS interfaces (mirrors Rust structs)
+└── components/
+    ├── Toolbar.tsx      # Top bar + recent files dropdown
+    ├── Sidebar.tsx      # Tree navigator (keyboard support)
+    ├── DetailPanel.tsx  # Detail views for every node type
+    ├── HexViewer.tsx    # Hex viewer with highlight
+    └── WelcomeScreen.tsx
+src-tauri/src/
+├── lib.rs               # Tauri command handlers
+└── parser.rs            # Mach-O parser (goblin wrapper)
 ```
 
 ## License
